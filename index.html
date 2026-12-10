@@ -1,0 +1,292 @@
+teste<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090a">
+<title>Minha Dieta</title>
+<meta name="claude:search" content="App escuro de celular para seguir um plano alimentar: refeições do dia com horários, marcar o que já comeu, escolher opções e abrir substituições por uma setinha para definir o alimento principal. Inclui aba de água contada em garrafas de 500ml com meta ajustável. Visual noturno premium, cartões escuros com destaque verde-água.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: noturno, sóbrio, de app pronto — nada de enfeite.
+   IDEA: um painel de bordo do dia: horários como marcadores, refeições como cartões que se fecham ao concluir.
+   PICTURE: anel de progresso no topo; na água, uma garrafa que enche.
+   COLOUR and TYPE: preto-grafite, cartões grafite, um único acento verde-água; Plus Jakarta Sans, números tabulares.
+   LAYOUT: topo com resumo, lista de cartões, barra de abas fixa. */
+:root{color-scheme:dark;--bg:#07090a;--s1:#101416;--s2:#171d20;--s3:#1f272b;--ink:#eef3f4;--mut:#8a979b;--dim:#5b676b;--ac:#3fe0c5;--ac2:rgba(63,224,197,.12);--line:rgba(255,255,255,.07);--wa:#4aa8ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:600px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:calc(22px + env(safe-area-inset-top)) 0 8px;background:radial-gradient(120% 80% at 100% 0,rgba(63,224,197,.10),transparent 60%)}
+.dt{font-size:13px;color:var(--mut);font-weight:600;text-transform:capitalize}
+h1{margin:2px 0 18px;font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.sum{display:flex;gap:16px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:16px}
+.ring{width:76px;height:76px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800}
+.sum .tx{flex:1}
+.sum .l{font-size:13px;color:var(--mut);font-weight:600}
+.sum .v{font-size:17px;font-weight:700;line-height:1.3;margin-top:2px}
+.sum .v em{font-style:normal;color:var(--ac)}
+.wk{display:flex;gap:6px;margin-top:12px}
+.wk div{flex:1;text-align:center;font-size:11px;color:var(--dim);font-weight:600}
+.wk i{display:block;height:4px;border-radius:2px;background:var(--s3);margin-top:5px;overflow:hidden}
+.wk i span{display:block;height:100%;background:var(--ac)}
+.wk div.t{color:var(--ink)}
+</style>
+<header><div class="wrap">
+  <div class="dt" id="dt"></div>
+  <h1 id="hi">Boa noite</h1>
+  <div class="sum">
+    <div class="ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#1f272b" stroke-width="3.5"/><circle id="arc" cx="20" cy="20" r="17" fill="none" stroke="#3fe0c5" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="106.8" style="transition:stroke-dashoffset .5s"/></svg><b id="cnt">0/5</b></div>
+    <div class="tx"><div class="l" id="sl">Próxima refeição</div><div class="v" id="sv"></div>
+      <div class="wk" id="wk"></div></div>
+  </div>
+</div></header>
+
+<style>
+main{padding-top:20px}
+.view{display:none}.view.on{display:block}
+.meal{position:relative;padding-left:58px;margin-bottom:14px}
+.meal::before{content:"";position:absolute;left:22px;top:44px;bottom:-14px;width:1px;background:var(--line)}
+.meal:last-child::before{display:none}
+.tm{position:absolute;left:0;top:16px;width:46px;font-size:13px;font-weight:700;color:var(--mut);text-align:center;white-space:nowrap}
+.tm i{display:block;width:9px;height:9px;border-radius:50%;background:var(--s3);margin:6px auto 0;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--dim)}
+.meal.now .tm{color:var(--ac)}.meal.now .tm i{background:var(--ac);box-shadow:0 0 0 4px var(--ac2)}
+.meal.done .tm i{background:var(--dim);box-shadow:none}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.meal.now .card{border-color:rgba(63,224,197,.35)}
+.hd{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px}
+.hd h2{margin:0;font-size:17px;font-weight:700;flex:1;line-height:1.25}
+.hd small{display:block;font-size:12px;color:var(--ac);font-weight:700;margin-bottom:1px}
+.meal.done .hd h2{color:var(--mut)}
+.chk{width:44px;height:44px;border-radius:14px;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;flex:none;transition:.2s}
+.chk svg{width:20px;height:20px;stroke:var(--dim);stroke-width:2.6;fill:none}
+.meal.done .chk{background:var(--ac);border-color:var(--ac)}.meal.done .chk svg{stroke:#04201b}
+.bd{padding:0 18px 14px}
+.meal.done .bd{display:none}
+.meal.done .peek{display:block}
+.peek{display:none;padding:0 18px 14px;font-size:13px;color:var(--dim);border:0;text-align:left;width:100%}
+.seg{display:flex;background:var(--s2);border-radius:14px;padding:4px;gap:4px;margin-bottom:6px}
+.seg button{flex:1;padding:9px 6px;border-radius:10px;font-size:13px;font-weight:700;color:var(--mut);min-height:40px;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--s3);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+.it{list-style:none;margin:0;padding:0}
+.it>li{border-top:1px solid var(--line)}
+.it>li:first-child{border-top:0}
+.row{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 0;width:100%;text-align:left;font-size:15px;font-weight:600}
+.row span{flex:1}
+.row .q{color:var(--mut);font-weight:500}
+.arw{width:32px;height:32px;border-radius:10px;background:var(--s2);display:grid;place-items:center;flex:none;transition:transform .2s}
+.arw svg{width:14px;height:14px;stroke:var(--mut);stroke-width:2.4;fill:none}
+li.op .arw{transform:rotate(180deg);background:var(--ac2)}li.op .arw svg{stroke:var(--ac)}
+.subs{display:none;margin:0 0 12px;background:var(--s2);border-radius:14px;padding:4px 12px}
+li.op .subs{display:block}
+.subs p{margin:8px 0 2px;font-size:12px;font-weight:700;color:var(--dim)}
+.sb{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.sb:first-of-type{border-top:0}
+.sb span{flex:1;color:var(--ink)}
+.sb button{font-size:12px;font-weight:700;color:var(--ac);border:1px solid rgba(63,224,197,.35);border-radius:999px;padding:7px 12px;min-height:36px;white-space:nowrap}
+.obs{margin-top:8px;font-size:13px;color:var(--mut);border-left:2px solid var(--ac);padding:2px 0 2px 10px}
+.foot{text-align:center;margin:22px 0 8px}
+.ghost{font-size:13px;font-weight:700;color:var(--mut);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px}
+</style>
+<main class="wrap">
+<section class="view on" id="v-hoje">
+  <div id="meals"></div>
+  <div class="foot"><button class="ghost" id="rst">Desmarcar o dia</button></div>
+</section>
+
+<style>
+.wcard{background:var(--s1);border:1px solid var(--line);border-radius:26px;padding:22px 18px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:center}
+.btl{width:120px;height:220px}
+.wn{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.wn small{font-size:20px;color:var(--mut);font-weight:700;letter-spacing:0}
+.wl{color:var(--mut);font-size:14px;margin-top:6px}
+.wpct{display:inline-block;margin-top:12px;font-size:13px;font-weight:700;color:var(--wa);background:rgba(74,168,255,.12);border-radius:999px;padding:4px 10px}
+.wbt{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;margin-top:14px}
+.wbt button{border-radius:18px;min-height:60px;font-weight:800;font-size:16px}
+.minus{background:var(--s2);border:1px solid var(--line);color:var(--mut);font-size:26px!important}
+.plus{background:var(--wa);color:#03182c}
+.goal{display:flex;align-items:center;justify-content:space-between;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:12px 14px 12px 18px;margin-top:14px}
+.goal .l{font-size:13px;color:var(--mut);font-weight:600}.goal .v{font-weight:700}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:44px;height:44px;border-radius:12px;background:var(--s2);font-size:20px;font-weight:700;color:var(--ink)}
+.h3{font-size:13px;color:var(--mut);font-weight:700;margin:22px 0 10px}
+.wh{display:flex;align-items:flex-end;gap:8px;height:110px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px}
+.wh div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:11px;color:var(--dim);font-weight:600}
+.wh i{display:block;width:100%;max-width:26px;border-radius:6px;background:var(--s3);min-height:4px}
+.wh i.ok{background:var(--wa)}
+.wlog{list-style:none;padding:0;margin:0;font-size:14px;color:var(--mut)}
+.wlog li{padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:360px){.wcard{grid-template-columns:90px minmax(0,1fr)}.btl{width:90px;height:170px}.wn{font-size:42px}}
+</style>
+<section class="view" id="v-agua">
+  <div class="wcard">
+    <svg class="btl" viewBox="0 0 120 220" aria-hidden="true">
+      <defs><clipPath id="bc"><path d="M42 6h36v22c0 6 22 14 22 36v136c0 9-6 14-14 14H34c-8 0-14-5-14-14V64c0-22 22-30 22-36z"/></clipPath>
+      <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#2f8ef0"/><stop offset=".5" stop-color="#5ab6ff"/><stop offset="1" stop-color="#2f8ef0"/></linearGradient></defs>
+      <g clip-path="url(#bc)"><rect width="120" height="220" fill="#141b20"/><rect id="wf" x="0" y="220" width="120" height="220" fill="url(#wg)" style="transition:y .6s"/></g>
+      <path d="M42 6h36v22c0 6 22 14 22 36v136c0 9-6 14-14 14H34c-8 0-14-5-14-14V64c0-22 22-30 22-36z" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+      <rect x="38" y="0" width="44" height="12" rx="4" fill="#2a343a"/>
+      <path d="M32 74v110" stroke="rgba(255,255,255,.12)" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="wn" id="wn">0<small> / 4</small></div>
+      <div class="wl">garrafas de 500ml</div>
+      <div class="wpct" id="wpct">0 ml</div>
+    </div>
+  </div>
+  <div class="wbt"><button class="minus" id="wm" aria-label="Tirar uma garrafa">−</button><button class="plus" id="wp">+ 1 garrafa</button></div>
+  <div class="goal"><div><div class="l">Meta diária</div><div class="v" id="gv"></div></div>
+    <div class="stp"><button id="gm" aria-label="Diminuir meta">−</button><button id="gp" aria-label="Aumentar meta">+</button></div></div>
+  <div class="h3">Últimos 7 dias</div>
+  <div class="wh" id="wh"></div>
+  <div class="h3">Hoje</div>
+  <ul class="wlog" id="wlog"></ul>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+nav div{display:flex;max-width:340px;margin:0 auto;background:rgba(23,29,32,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:5px;gap:4px}
+nav button{flex:1;min-height:50px;border-radius:17px;font-size:14px;font-weight:700;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:8px}
+nav svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{background:var(--s3);color:var(--ink)}
+nav button[aria-selected=true] svg{stroke:var(--ac)}
+</style>
+<nav><div role="tablist">
+  <button role="tab" data-v="hoje" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 11h16M6 11a6 6 0 0 0 12 0M12 4v3"/></svg>Refeições</button>
+  <button role="tab" data-v="agua" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Água</button>
+</div></nav>
+
+<script>
+{
+const MEALS=[
+ {id:'cafe',t:'08:00',n:'Café da manhã',opts:[{items:[
+  ['3 ovos de galinha','180g'],
+  [['2 fatias de pão de forma','50g'],['1 pão francês','43g'],['Cuscuz de milho cozido','109g']],
+  ['Café (infusão 10%)','150g'],
+  [['1 fatia de mussarela','30g'],['1 fatia de queijo minas frescal','31g']],
+  [['Requeijão light','15g'],['Creme de ricota','½ colher de sopa · 13g'],['Doce de leite','15g']],
+  ['1 banana prata','86g'],
+  ['Canela em pó','1 colher de chá · 4g']]}]},
+ {id:'almoco',t:'12:30',n:'Almoço',tag:'Pré-treino',opts:[{items:[
+  [['Arroz branco cozido','150g'],['Batata inglesa cozida','347g']],
+  ['Feijão carioca cozido','100g'],
+  [['Carne de boi magra','150g'],['Filé de peito de frango','150g'],['Tilápia','150g'],['Outro corte magro','150g']],
+  ['Salada verde mista','80g · à vontade'],
+  ['Legumes no vapor','60g']]}]},
+ {id:'lanche',t:'17:00',n:'Lanche da tarde',tag:'Pós-treino',opts:[
+  {name:'Shake',items:[
+   ['Whey protein concentrado','1 medidor · 30g'],
+   [['1 banana prata','86g'],['Morango','15 unidades · 297g'],['Outra fruta ou polpa congelada','']],
+   ['Leite integral','200ml'],
+   ['Farelo de aveia','15g']]},
+  {name:'Sanduíche',items:[
+   [['Frango desfiado','100g'],['Carne bovina magra','100g'],['Atum natural em lata','100g']],
+   [['Requeijão light','1 colher de sopa cheia · 30g'],['Creme de ricota','1½ colher de sopa · 26g']],
+   [['Cuscuz de milho cozido','120g'],['Pão de forma integral','54g']],
+   ['Salada','à vontade']]},
+  {name:'Iogurte',items:[
+   ['Iogurte natural','170g'],
+   ['Whey protein concentrado','1 medidor · 30g'],
+   [['Uva itália','170g'],['Morango','338g'],['Banana prata','84g'],['Melão','306g'],['Maçã vermelha','142g']],
+   ['Torrada Magic Toast integral','100g']]}]},
+ {id:'jantar',t:'19:30',n:'Jantar',opts:[
+  {name:'Hambúrguer',items:[
+   [['Pão de leite sanduíche','2 fatias · 50g'],['Pão de hambúrguer Jasmine','65g']],
+   ['Carne de boi magra','150g'],
+   ['1 fatia de mussarela','30g'],
+   ['Ketchup','15g'],
+   ['Salada verde mista','30g']],obs:'Hambúrguer caseiro. Ketchup e mostarda à vontade; maionese só light.'},
+  {name:'Prato',items:[
+   [['Arroz branco cozido','150g'],['Batata inglesa cozida','347g']],
+   ['Feijão carioca cozido','100g'],
+   ['Carne de boi magra','150g'],
+   ['Salada verde mista','80g · à vontade'],
+   ['Legumes no vapor','60g']]}]},
+ {id:'ceia',t:'21:00',n:'Ceia',opts:[{items:[
+  ['Whey protein concentrado','½ medidor · 15g'],
+  ['Leite integral','1 copo americano · 150ml']]}]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem('dieta-v2')||'null')||{days:(JSON.parse(localStorage.getItem('dieta-v1')||'{}').days)||{}}}catch(e){S={}}
+S.days=S.days||{};S.pref=S.pref||{};S.goal=S.goal||4;
+const save=()=>{try{localStorage.setItem('dieta-v2',JSON.stringify(S))}catch(e){}};
+const dk=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const day=(k=dk(new Date()))=>{const d=S.days[k]=S.days[k]||{};d.done=d.done||{};d.water=d.water||[];return d};
+const nDone=d=>d?MEALS.filter(m=>d.done&&d.done[m.id]).length:0;
+const open=new Set();
+const norm=x=>Array.isArray(x[0])?x:[x];
+const ck='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ar='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+
+function header(){
+  const now=new Date(),d=day(),n=nDone(d),h=now.getHours();
+  $('#dt').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  $('#hi').textContent=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  $('#cnt').textContent=n+'/5';
+  $('#arc').style.strokeDashoffset=106.8*(1-n/5);
+  const nx=MEALS.find(m=>!d.done[m.id]);
+  $('#sl').textContent=nx?'Próxima refeição':'Hoje';
+  $('#sv').innerHTML=nx?esc(nx.n)+' <em>'+nx.t+'</em>':'<em>Dia completo</em>';
+  let w='';for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const c=nDone(S.days[dk(x)]);
+    w+='<div class="'+(i?'':'t')+'">'+x.toLocaleDateString('pt-BR',{weekday:'narrow'})+'<i><span style="width:'+c/5*100+'%"></span></i></div>'}
+  $('#wk').innerHTML=w;
+}
+function meals(){
+  const d=day(),cur=(MEALS.find(m=>!d.done[m.id])||{}).id;
+  $('#meals').innerHTML=MEALS.map(m=>{
+    const oi=Math.min(S.pref[m.id+':o']||0,m.opts.length-1),o=m.opts[oi];
+    const seg=m.opts.length>1?'<div class="seg">'+m.opts.map((x,i)=>'<button data-m="'+m.id+'" data-o="'+i+'" aria-pressed="'+(i===oi)+'">'+esc(x.name)+'</button>').join('')+'</div>':'';
+    let summary=[];
+    const items=o.items.map((raw,ii)=>{
+      const alts=norm(raw),k=m.id+':'+oi+':'+ii,sel=Math.min(S.pref[k]||0,alts.length-1),a=alts[sel];
+      summary.push(a[0]);
+      if(alts.length<2)return '<li><div class="row"><span>'+esc(a[0])+'</span><span class="q">'+esc(a[1])+'</span></div></li>';
+      const subs=alts.map((b,bi)=>bi===sel?'':'<div class="sb"><span>'+esc(b[0])+(b[1]?' <span class="q" style="color:var(--mut)">· '+esc(b[1])+'</span>':'')+'</span><button data-k="'+k+'" data-a="'+bi+'">Tornar principal</button></div>').join('');
+      return '<li class="'+(open.has(k)?'op':'')+'"><button class="row" data-t="'+k+'" aria-expanded="'+open.has(k)+'"><span>'+esc(a[0])+'</span><span class="q">'+esc(a[1])+'</span><span class="arw">'+ar+'</span></button><div class="subs"><p>Substituições</p>'+subs+'</div></li>'}).join('');
+    const obs=o.obs?'<div class="obs">'+esc(o.obs)+'</div>':'';
+    return '<article class="meal'+(d.done[m.id]?' done':'')+(m.id===cur?' now':'')+'"><div class="tm">'+m.t+'<i></i></div><div class="card"><div class="hd"><h2>'+(m.tag?'<small>'+m.tag+'</small>':'')+esc(m.n)+'</h2><button class="chk" data-d="'+m.id+'" aria-pressed="'+!!d.done[m.id]+'" aria-label="Concluir '+esc(m.n)+'">'+ck+'</button></div><div class="bd">'+seg+'<ul class="it">'+items+'</ul>'+obs+'</div><button class="peek" data-d="'+m.id+'">'+esc(summary.join(' · '))+'</button></div></article>'}).join('');
+}
+function water(){
+  const d=day(),n=d.water.length,g=S.goal;
+  $('#wn').innerHTML=n+'<small> / '+g+'</small>';
+  $('#wpct').textContent=(n*500/1000).toLocaleString('pt-BR')+' L de '+(g*500/1000).toLocaleString('pt-BR')+' L';
+  $('#wf').setAttribute('y',String(220-Math.min(n/g,1)*206));
+  $('#gv').textContent=g+' garrafas · '+(g/2).toLocaleString('pt-BR')+' L';
+  let h='';for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const r=S.days[dk(x)],c=r&&r.water?r.water.length:0;
+    h+='<div><i class="'+(c>=g?'ok':'')+'" style="height:'+Math.min(c/g,1)*70+'px"></i>'+x.toLocaleDateString('pt-BR',{weekday:'narrow'})+'</div>'}
+  $('#wh').innerHTML=h;
+  $('#wlog').innerHTML=n?d.water.map((t,i)=>'<li>'+esc(t)+' · garrafa '+(i+1)+'</li>').reverse().join(''):'<li>Nenhuma garrafa ainda hoje.</li>';
+}
+function all(){header();meals();water()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.d){const d=day();d.done[D.d]=!d.done[D.d];save();header();meals()}
+  else if(D.o){S.pref[D.m+':o']=+D.o;save();meals()}
+  else if(D.t){open.has(D.t)?open.delete(D.t):open.add(D.t);meals()}
+  else if(D.k){S.pref[D.k]=+D.a;open.delete(D.k);save();meals()}
+  else if(D.v){document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+D.v));scrollTo(0,0)}
+  else if(b.id==='rst'){day().done={};save();header();meals()}
+  else if(b.id==='wp'){day().water.push(new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));save();water()}
+  else if(b.id==='wm'){day().water.pop();save();water()}
+  else if(b.id==='gp'){S.goal=Math.min(S.goal+1,12);save();water()}
+  else if(b.id==='gm'){S.goal=Math.max(S.goal-1,1);save();water()}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)all()});
+all();
+}
+</script>
+</body>
+</html>
