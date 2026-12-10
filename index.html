@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090a">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dieta">
 <title>Minha Dieta</title>
 <meta name="claude:search" content="App escuro de celular para seguir um plano alimentar: refeições do dia com horários, marcar o que já comeu, escolher opções e abrir substituições por uma setinha para definir o alimento principal. Inclui aba de água contada em garrafas de 500ml com meta ajustável. Visual noturno premium, cartões escuros com destaque verde-água.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -234,7 +238,7 @@ const ar='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 function header(){
   const now=new Date(),d=day(),n=nDone(d),h=now.getHours();
   $('#dt').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  $('#hi').textContent=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  $('#hi').textContent=h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite';
   $('#cnt').textContent=n+'/5';
   $('#arc').style.strokeDashoffset=106.8*(1-n/5);
   const nx=MEALS.find(m=>!d.done[m.id]);
